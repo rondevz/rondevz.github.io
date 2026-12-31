@@ -1,30 +1,23 @@
----
-import HeaderLink from "./HeaderLink.astro";
-import XIcon from "./icons/XIcon.astro";
-import GithubIcon from "./icons/GithubIcon.astro";
----
-
-
-<header class="flex items-center justify-center w-full relative z-50 gap-3 sm:gap-4">
-	<a target="_blank" href="https://x.com/rondevz" class="shrink-0 inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-300 hover:text-white hover:border-pink-400/50 hover:bg-pink-500/10">
-		<XIcon />
-	</a>
-	<nav class="panel w-fit max-w-[calc(100vw-7rem)] flex justify-center items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-2 rounded-2xl overflow-x-auto no-scrollbar">
-		<HeaderLink href="/">Home</HeaderLink>
-		<HeaderLink href="/projects">Projects</HeaderLink>
-		<HeaderLink href="/blog">Blog</HeaderLink>
+<header class="flex items-center justify-between gap-2 border-b border-rule py-5">
+	<a class="flex items-center gap-2 font-bold tracking-tight text-sm sm:text-lg" href="/"
+		><img src="/favicon.svg" width="34" height="34" alt="" class="size-7 sm:size-9" /><span
+			class="hidden min-[400px]:block">Ronald Pereira</span
+		><span class="min-[400px]:hidden">rondevz</span></a
+	>
+	<nav aria-label="Main" class="flex gap-3 sm:gap-6 text-xs sm:text-sm">
+		{
+			[
+				["/projects", "Work"],
+				["/blog", "Writing"],
+				["https://github.com/rondevz", "GitHub ↗"],
+			].map(([href, title]) => (
+				<a
+					class="py-3 aria-[current]:text-rust"
+					href={href}
+					aria-current={Astro.url.pathname.startsWith(href) ? "page" : undefined}>
+					{title}
+				</a>
+			))
+		}
 	</nav>
-	<a target="_blank" href="https://github.com/rondevz" class="shrink-0 inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-300 hover:text-white hover:border-pink-400/50 hover:bg-pink-500/10">
-		<GithubIcon />
-	</a>
 </header>
-
-<style>
-	.no-scrollbar {
-		scrollbar-width: none;
-	}
-
-	.no-scrollbar::-webkit-scrollbar {
-		display: none;
-	}
-</style>

@@ -1,25 +1,12 @@
----
-import { cn } from "../utils";
-import GithubIcon from "./icons/GithubIcon.astro";
-import LinkedinIcon from "./icons/LinkedinIcon.astro";
-import XIcon from "./icons/XIcon.astro";
-
-const {class: className} = Astro.props;
-
-const today = new Date();
----
-
-<footer class={cn("w-full flex flex-col justify-center items-center", className)}>
-	<p class="text-slate-400 mb-3 text-center text-sm">&copy;{today.getFullYear()} rondevz. Crafted with intention.</p>
-	<div class="flex w-full justify-center items-center gap-2 text-gray-200">
-		<a class="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:border-pink-400/50 hover:bg-pink-500/10" target="_blank" href="https://x.com/rondevz">
-			<XIcon />
-		</a>
-		<a class="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:border-pink-400/50 hover:bg-pink-500/10" target="_blank" href="https://github.com/rondevz">
-			<GithubIcon />
-		</a>
-		<a class="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:border-pink-400/50 hover:bg-pink-500/10" target="_blank" href="https://linkedin.com/in/rondevz">
-			<LinkedinIcon />
-		</a>
-	</div>
+<footer class="mt-16 border-t border-rule py-10 flex flex-wrap items-center gap-5 text-sm" id="services">
+	<a
+		class="font-bold text-rust mr-auto"
+		href="https://tally.so/r/WORZ5j"
+		data-tally-open="WORZ5j"
+		data-tally-width="580"
+		data-tally-layout="modal">Start a project ↗</a
+	>
+	<a href="https://x.com/rondevz">@rondevz</a>
+	<a href="https://linkedin.com/in/rondevz">LinkedIn</a>
+	<a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
 </footer>

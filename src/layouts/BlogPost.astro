@@ -1,88 +1,150 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
-
-type Props = CollectionEntry<"blog">["data"] & { headings: { depth: number; slug: string; text: string }[] };
-
-const { title, description, pubDate, updatedDate, heroImage, headings = [] } = Astro.props;
+import ArticleMeta from "../components/ArticleMeta.astro";
+interface Props {
+	post: CollectionEntry<"blog">;
+	headings: { depth: number; slug: string; text: string }[];
+}
+const { post, headings } = Astro.props;
+const { title, description, updatedDate, heroImage } = post.data;
+const articles = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const next = articles[(articles.findIndex((entry) => entry.id === post.id) + 1) % articles.length];
+const topDepth = Math.min(...headings.map((h) => h.depth));
 ---
 
-<article class="my-12 relative flex lg:gap-12 items-start">
-    <!-- Table of Contents (Sticky Sidebar for Desktop) -->
-    {headings.length > 0 && (
-        <aside class="hidden lg:block sticky top-24 min-w-[250px] max-w-[250px] bg-gray-900/40 p-5 rounded-xl border border-gray-800">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-pink-500 mb-4">On this page</h2>
-            <nav class="flex flex-col gap-2.5">
-                {headings.map((heading) => (
-                    <a 
-                        href={`#${heading.slug}`}
-                        class={`
-                            toc-link text-sm text-gray-400 hover:text-white transition-colors block
-                            ${heading.depth === 3 ? 'pl-4 border-l border-gray-800 hover:border-pink-500/50' : ''}
-                            data-[active=true]:text-pink-400 data-[active=true]:font-medium
-                            ${heading.depth === 3 ? 'data-[active=true]:border-pink-500' : ''}
-                        `}
-                    >
-                        {heading.text}
-                    </a>
-                ))}
-            </nav>
-        </aside>
-    )}
-
-    <!-- Main Content -->
-    <div class="flex-1 w-full min-w-0">
-        <div class="mb-12 rounded-md overflow-hidden shadow-md shadow-pink-500">
-            {heroImage && <img class="w-full h-[420px] object-cover object-center" src={heroImage} alt="" />}
-        </div>
-        
-        <div class="prose prose-pink prose-invert max-w-none prose-headings:scroll-mt-24 prose-kbd:bg-pink-800">
-            <div>
-                <div class="date">
-                    <FormattedDate date={pubDate} />
-                    {updatedDate && (
-                        <div class="last-updated-on">
-                            Last updated on <FormattedDate date={updatedDate} />
-                        </div>
-                    )}
-                </div>
-                <h1>{title}</h1>
-                <hr />
-            </div>
-            <slot></slot>
-        </div>
-    </div>
+<article class="mx-auto max-w-6xl">
+	<header class="py-9 md:py-14 border-b border-rule">
+		<a class="inline-block text-sm font-semibold text-rust mb-8 hover:underline" href="/blog">← All writing</a>
+		<div class:list={["grid items-center gap-7 md:gap-12", heroImage && "lg:grid-cols-[1.3fr_1fr]"]}>
+			<div class="min-w-0">
+				<ArticleMeta post={post} />
+				<h1
+					class="mt-4 mb-5 text-[clamp(2.1rem,4vw,3.85rem)] font-bold tracking-[-0.055em] leading-[1.04] text-balance [overflow-wrap:anywhere]">
+					{title}
+				</h1>
+				<p class="text-pretty max-w-[54ch] text-lg leading-relaxed text-stone-600">{description}</p>
+				{
+					updatedDate && (
+						<p class="mt-3 text-sm text-stone-600">
+							Updated <FormattedDate date={updatedDate} />
+						</p>
+					)
+				}
+			</div>
+			{heroImage && <img class="w-full rounded-lg" src={heroImage} alt="" />}
+		</div>
+	</header>
+	<div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 py-8 md:py-12">
+		{
+			headings.length > 0 && (
+				<aside class="sticky top-0 z-10 bg-paper lg:col-start-2 lg:row-start-1 lg:top-8">
+					<details class="group border-b border-rule py-2 lg:py-0 lg:border-none" open>
+						<summary class="kicker cursor-pointer py-2 flex justify-between">
+							On this page{" "}
+							<span aria-hidden="true" class="group-open:rotate-180">
+								⌄
+							</span>
+						</summary>
+						<nav
+							aria-label="Table of contents"
+							class="mt-3 max-h-[60dvh] overflow-y-auto lg:max-h-[calc(100dvh-7rem)]">
+							{headings.map((h) => (
+								<a
+									href={`#${h.slug}`}
+									class:list={[
+										"toc-link block text-sm leading-snug border-l-2 border-rule py-2 pr-1 text-stone-600 aria-[current]:border-rust aria-[current]:text-rust",
+										h.depth === topDepth
+											? "pl-3 font-medium"
+											: h.depth === topDepth + 1
+												? "pl-6"
+												: "pl-9",
+									]}>
+									{h.text}
+								</a>
+							))}
+						</nav>
+					</details>
+				</aside>
+			)
+		}
+		<div class="min-w-0 lg:col-start-1 lg:row-start-1">
+			<div
+				id="article-body"
+				class="prose prose-stone mx-auto max-w-[65ch] text-[1.0625rem] sm:text-lg leading-[1.75] text-stone-800 [overflow-wrap:anywhere]
+				prose-headings:text-ink prose-headings:text-balance prose-headings:scroll-mt-16 lg:prose-headings:scroll-mt-8 prose-headings:tracking-[-0.035em] prose-headings:leading-tight
+				prose-h2:mt-12 prose-h2:mb-4 prose-h2:text-2xl sm:prose-h2:text-3xl prose-h3:mt-9 prose-h3:mb-3 prose-h3:text-xl sm:prose-h3:text-2xl prose-h4:mt-7 prose-h4:mb-2 prose-h4:text-lg
+				prose-p:my-4 prose-p:text-pretty prose-strong:font-bold prose-a:text-rust prose-a:underline-offset-4
+				prose-ol:my-4 prose-ul:my-4 prose-li:my-1 prose-li:marker:text-rust prose-li:marker:font-semibold
+				prose-blockquote:border-rust prose-blockquote:my-6 prose-blockquote:font-serif prose-blockquote:text-xl
+				prose-code:font-code prose-code:before:content-none prose-code:after:content-none
+				[&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-[#eee8dc] [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[0.87em] [&_:not(pre)>code]:font-normal [&_:not(pre)>code]:text-[#88310e]
+				prose-pre:text-sm prose-pre:leading-relaxed prose-pre:rounded-lg prose-pre:p-4 sm:prose-pre:p-5 prose-pre:my-5 prose-pre:scheme-dark prose-img:rounded-lg prose-hr:border-rule">
+				<slot />
+			</div>
+		</div>
+	</div>
+	{
+		next && next.id !== post.id && (
+			<a href={`/blog/${next.id}`} class="block border-t-2 border-ink pt-7">
+				<>
+					<span class="kicker">Read next →</span>
+					<p class="mt-2 max-w-3xl section-title text-balance">{next.data.title}</p>
+				</>
+			</a>
+		)
+	}
 </article>
-
 <script>
-    /**
-     * Highlights the active section in the Table of Contents based on scroll position.
-     * Uses IntersectionObserver for high performance.
-     */
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-                if (!id) return;
-
-                // Remove active state from all links
-                document.querySelectorAll('.toc-link').forEach((link) => {
-                    link.setAttribute('data-active', 'false');
-                });
-
-                // Add active state to the current link
-                const activeLink = document.querySelector(`.toc-link[href="#${id}"]`);
-                if (activeLink) {
-                    activeLink.setAttribute('data-active', 'true');
-                }
-            }
-        });
-    }, {
-        rootMargin: '-10% 0px -80% 0px' // Trigger when the heading is near the top of the screen
-    });
-
-    // Observe all headings (h1, h2, h3, etc.) in the article
-    document.querySelectorAll('article h1, article h2, article h3, article h4').forEach((heading) => {
-        observer.observe(heading);
-    });
+	function setupHeadings() {
+		const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".toc-link"));
+		if (!links.length) return;
+		const contents = links[0].closest("details");
+		const nav = links[0].closest("nav");
+		if (!contents || !nav) return;
+		const desktop = matchMedia("(min-width: 64rem)");
+		const controller = new AbortController();
+		const { signal } = controller;
+		function syncLayout() {
+			if (contents) contents.open = desktop.matches;
+		}
+		syncLayout();
+		desktop.addEventListener("change", syncLayout, { signal });
+		nav.addEventListener(
+			"click",
+			(event) => {
+				if (!desktop.matches && event.target instanceof Element && event.target.closest("a"))
+					contents.open = false;
+			},
+			{ signal },
+		);
+		const sections = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+		let active = -1;
+		const revealActive = () => {
+			if (!contents.open || !links[active]) return;
+			const bounds = nav.getBoundingClientRect();
+			const item = links[active].getBoundingClientRect();
+			if (item.top < bounds.top) nav.scrollTop += item.top - bounds.top;
+			else if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom;
+		};
+		contents.addEventListener("toggle", revealActive, { signal });
+		function update() {
+			let current = -1;
+			sections.forEach((section, i) => {
+				if (section && section.getBoundingClientRect().top <= 100) current = i;
+			});
+			if (active === current) return;
+			links[active]?.removeAttribute("aria-current");
+			links[current]?.setAttribute("aria-current", "location");
+			active = current;
+			revealActive();
+		}
+		update();
+		window.addEventListener("scroll", update, { passive: true, signal });
+		window.addEventListener("resize", revealActive, { signal });
+		document.addEventListener("astro:before-swap", () => controller.abort(), {
+			once: true,
+		});
+	}
+	document.addEventListener("astro:page-load", setupHeadings);
 </script>

@@ -1,25 +1,56 @@
 export interface Project {
 	title: string;
+	artwork?: string;
+	category?: string;
 	description: string;
 	techStack: string[];
 	link?: string;
 	github?: string;
+	role?: string;
+	contribution?: string;
+	evidence?: { href: string; label: string };
 }
 
 export const contributedProjects: Project[] = [
 	{
+		title: "Smart Snap",
+		artwork: "smart-snap",
+		category: "Desktop · Ubuntu",
+		description:
+			"I wanted to add arrows and text to screenshots before pasting them. So I made a capture tool for Ubuntu.",
+		techStack: ["Rust", "GTK4", "Cairo"],
+		github: "https://github.com/rondevz/smart-snap",
+		role: "Lead developer",
+	},
+	{
+		title: "Esquils",
+		artwork: "esquils",
+		category: "AI agents · Experimental",
+		description:
+			"A collection of skills I adapt and test with coding agents, from questioning a requirement to verifying a working feature.",
+		techStack: ["Claude Code", "Codex", "OpenCode"],
+		github: "https://github.com/rondevz/esquils",
+		role: "Lead developer",
+	},
+	{
 		title: "Phant",
 		description:
-			"Desktop toolkit for PHP and Laravel teams. Manage sites, switch PHP versions, monitor services, and inspect dumps in one native app built for fast daily development. ",
+			"Desktop toolkit for PHP and Laravel teams. Manage sites, switch PHP versions, monitor services, and inspect dumps in one native app built for fast daily development.",
 		techStack: ["PHP", "Laravel", "Wails"],
-		github: "https://phant-app.github.io",
+		link: "https://phant-app.github.io",
+		role: "Lead developer",
+		contribution: "Led the design, implementation, and distribution of the desktop app.",
+		evidence: { href: "/blog/how-live-dumps-work-in-phant", label: "How live dump capture works" },
 	},
 	{
 		title: "Metavision",
-		description:
-			"Open-source browser extension that lets you preview social metadata (Open Graph + X/Twitter cards) directly from local development",
+		artwork: "metavision",
+		category: "Web · Browser extension",
+		description: "See how a link will look on social media while the site is still running on localhost.",
 		techStack: ["WXT", "Web Extension", "Chrome", "Firefox"],
 		github: "https://github.com/rondevz/metavision",
+		role: "Lead developer",
+		contribution: "Led the design, implementation, and distribution of the browser extension.",
 	},
 	{
 		title: "MoonGuard",

@@ -1,24 +1,16 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import GitLogView from "../../components/blog/GitLogView.astro";
-
-const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+import WritingList from "../../components/WritingList.astro";
 ---
 
-<Layout>
-	<main class="text-gray-200 w-full h-full overflow-x-hidden">
-		<div class="mt-24 mb-36 lg:mt-28 lg:mb-40">
-			<div class="section-kicker mb-4">Journal</div>
-			<h1 class="relative text-3xl md:text-5xl text-left max-w-3xl font-black mb-6 text-white">
-				Insights & <span class="text-pink-400">Dev Logs</span>
-			</h1>
-		
-			<p class="text-lg text-left text-slate-400 mb-12 max-w-3xl leading-relaxed">
-				Documenting my journey in software engineering, game development, and the problems I solve along the way.
-			</p>
-
-			<GitLogView posts={posts} />
+<Layout
+	title="Writing · Ronald Pereira"
+	description="Articles and notes on building software, experimenting with tools and exploring game development.">
+	<main>
+		<div class="flex flex-wrap gap-4 items-baseline justify-between border-b-2 pt-12 pb-6 sm:pt-16">
+			<h1 class="page-title">Writing<span class="text-rust">.</span></h1>
+			<a href="/rss.xml" class="kicker underline underline-offset-4">RSS feed ↗</a>
 		</div>
-	</main>	
+		<WritingList full />
+	</main>
 </Layout>

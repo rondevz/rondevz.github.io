@@ -21,17 +21,17 @@ We had previously tried PostgreSQL with the `pgvector` extension, but we decided
 
 This article will demonstrate how you can set this up quickly in your Laravel app using Laravel Scout.
 
-# Requirements
+## Requirements
 - PHP 8.0+
 - Meilisearch (running locally or in the cloud)
 - Laravel Scout
 
-# Setup
+## Setup
 I won't drag you into a long intro, so let's pick up where the documentation leaves off. Let's say we have a `Property` model, and we want to store its data in a vector database so an AI Chat Agent can "read" and understand our inventory.
 
 It might sound difficult, but the Laravel team has already created an awesome driver package to handle this.
 
-# Laravel Scout
+## Laravel Scout
 This first-party package is a driver-based solution for full-text search on Eloquent models.
 
 > **Is it mandatory to use Laravel Scout?**
@@ -74,9 +74,10 @@ And that's it—our model is now searchable! Here are a few quick notes about th
 - **Soft Deletes**: It handles soft deletes automatically.
 - **Search**: It adds the `search()` method to your model, which we will use later.
 
-## Configuring the Data Structure
+### Configuring the Data Structure
 
 **Why override this?**
+
 By default, Scout serializes your entire model. We override this for two reasons:
 
 - Optimization: We only want to send relevant data to Meilisearch to keep the index size small and searches fast.
@@ -115,7 +116,7 @@ class Property extends Model
 }
 ```
 
-## Indexes, documents and attributes
+### Indexes, documents and attributes
 
 If it's your first time working with search engines, the terminology can be confusing. Here is a simple comparison to relational databases:
 
@@ -153,10 +154,10 @@ To define the index, we modify the `config/scout.php` file. Locate the `meilisea
 ]
 ```
 
-## Embeddings
+### Embeddings
 Now for the exciting part.
 
->What is an embedding?
+> What is an embedding?
 
 An embedding is a list of floating-point numbers (a vector) that represents the semantic meaning of text. Unlike keyword search, which matches words exactly, embeddings allow the computer to understand that "cozy apartment" and "comfortable studio" are conceptually similar.
 
@@ -168,10 +169,10 @@ Format Data -> Send to AI Provider -> AI Model Processes Data -> Receive Vector 
 
 For Meilisearch config, you can decide which data is going to be processed, I recommend you to define a document template (don't worry there's an example bellow). You're able to decide which data is going to be embedded.
 
-### Document Template
+#### Document Template
 In the Meilisearch configuration, you must define a Document Template. This is a liquid-template string that defines exactly what text is sent to the AI to be embedded. It gives the AI context.
 
-### Configuring OpenRouter (Custom REST Embedder)
+#### Configuring OpenRouter (Custom REST Embedder)
 In my project, I used OpenRouter to access the `text-embedding-3-small model`. Since Meilisearch doesn't have a native "OpenRouter" driver, we use the rest source.
 Add this to your `config/scout.php` under your model's settings:
 
@@ -209,16 +210,16 @@ Add this to your `config/scout.php` under your model's settings:
 ]
 ```
 
-### Important Observations
+#### Important Observations
 - **Dimensions**: This must match the selected model exactly (1536 for text-embedding-3-small).
 - **Source**: You can use `openAi`, `ollama`, `huggingFace`, or `userProvided`. Since OpenRouter isn't listed, `rest` is the solution.
 - **Request & Response**:
-    - The {{text}} placeholder is where Meilisearch inserts your rendered Document Template.
-    - The {{..}} syntax is vital—it tells Meilisearch to handle batches of data (arrays), ensuring that if you send 50 properties to be indexed, the response maps back to those 50 properties correctly.
+    - The `{{text}}` placeholder is where Meilisearch inserts your rendered Document Template.
+    - The `{{..}}` syntax is vital—it tells Meilisearch to handle batches of data (arrays), ensuring that if you send 50 properties to be indexed, the response maps back to those 50 properties correctly.
 
 For more details on custom embedders, check the [Meilisearch REST Embedder guide](https://www.meilisearch.com/docs/learn/ai_powered_search/configure_rest_embedder).
 
-# Usage
+## Usage
 
 Now that our database is configured and our models are indexed, how do we actually search?
 
@@ -240,7 +241,7 @@ $properties = Property::search($query)->get();
 return $properties;
 ```
 
-## Results
+### Results
 Because we are using Vector Search, the system understands the intent behind "cozy place" and "student." Even if the specific words "cozy" or "student" don't appear in the database records, the AI understands the context (small size, lower price, proximity to universities).
 
 The result is a standard `Illuminate\Database\Eloquent\Collection` containing your models. Here is a simulated JSON response of what that collection might look like:
@@ -269,7 +270,7 @@ The result is a standard `Illuminate\Database\Eloquent\Collection` containing yo
 Notice that the first result matches the concept of a "student place" (University District) even though the word "student" wasn't in the title. That is the power of semantic search.
 
 
-# Conclusion
+## Conclusion
 Vector search opens up a new world of "semantic" understanding for your applications. By combining Laravel Scout's ease of use with Meilisearch's powerful vector capabilities, you can build RAG systems and smart searches in minutes, not days.
 
 Have you tried implementing vector search in your Laravel apps? Let me know your thoughts!

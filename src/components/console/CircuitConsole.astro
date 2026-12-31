@@ -1,0 +1,17 @@
+<circuit-console class="block min-w-0">
+	<div
+		id="console-view"
+		class="aspect-[5/4] bg-[radial-gradient(#cfcbbf_1px,transparent_1px)] bg-size-[15px_15px] backdrop:bg-black/65 [&:popover-open]:fixed [&:popover-open]:inset-0 [&:popover-open]:m-auto [&:popover-open]:w-[min(98vw,120dvh,1100px)] [&:popover-open]:rounded-2xl [&:popover-open]:bg-paper">
+		<canvas
+			class="block aspect-[5/4] w-full cursor-grab touch-none active:cursor-grabbing focus:outline-none! focus-visible:brightness-95"
+			width="1200"
+			height="960"
+			tabindex="0"
+			aria-label="Circuit Shift. Arrow keys move. Enter pauses. C changes cartridges. Z or K presses B. X or L presses A."
+			aria-describedby="status"></canvas>
+		<span class="sr-only" id="status" role="status"></span>
+	</div>
+</circuit-console>
+<script>
+	import "./circuit.js";
+</script>

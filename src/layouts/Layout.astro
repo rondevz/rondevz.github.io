@@ -10,25 +10,20 @@ interface Props {
 	image?: string;
 }
 
-const {
-	title = SITE_TITLE,
-	description = SITE_DESCRIPTION,
-	image,
-} = Astro.props;
-
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, image } = Astro.props;
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={title} description={description} image={image} />
 	</head>
-	<body class="min-h-screen w-full relative">
-		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)] [background-size:100%_48px]"></div>
-		<slot name="background"></slot>
-		<div class="mx-auto max-w-6xl py-8 md:py-10 px-4 md:px-6 relative z-10">
+	<body id="top">
+		<div class="mx-auto max-w-[1330px] px-[5%]">
 			<Header />
-			<slot></slot>
-			<Footer class="mb-12" />
+			<slot />
+			<Footer />
 		</div>
+		<script is:inline async src="https://tally.so/widgets/embed.js"></script>
 	</body>
 </html>

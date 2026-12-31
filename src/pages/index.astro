@@ -1,24 +1,53 @@
 ---
-import "../styles/global.css";
-
-import Hero from "../components/Hero.astro";
-import LatestArticles from '../components/home/LatestArticles.astro';
-import Services from '../components/home/Services.astro';
-import FeaturedProjects from '../components/home/FeaturedProjects.astro';
-import Skills from "../components/home/Skills.astro";
 import Layout from "../layouts/Layout.astro";
-import PuzzleScene from '../components/PuzzleScene';
+import CircuitConsole from "../components/console/CircuitConsole.astro";
+import WorkList from "../components/WorkList.astro";
+import WritingList from "../components/WritingList.astro";
 ---
 
 <Layout>
-	<slot name="background">		
-		<PuzzleScene className="absolute inset-0 opacity-45" client:load />
-	</slot>
-	<main class="text-gray-200 w-full h-full overflow-x-hidden">
-		<Hero class="mt-16 mb-28 lg:mt-14 lg:mb-20" />
-		<FeaturedProjects class="mb-36 lg:mb-40" />
-		<Skills class="mb-36 lg:mb-40" />
-		<LatestArticles class="mb-36 lg:mb-40" />
-		<Services id="services" class="mb-36 lg:mb-40" />
+	<main>
+		<div class="grid items-center gap-5 md:gap-0 md:grid-cols-2 py-10 lg:py-16">
+			<div>
+				<p class="kicker">Software engineer &amp; creative builder</p>
+				<h1
+					class="my-6 text-[clamp(2rem,9.8vw,4rem)] md:text-[clamp(2.25rem,5.35vw,4.6rem)] leading-[1.01] tracking-[-0.075em] font-bold">
+					I build software<br />and <em
+						class="font-[Georgia,serif] ml-[0.08em] text-[1.065em] tracking-[-0.06em] text-rust font-normal"
+						>better ways</em
+					><br />to build it.
+				</h1>
+				<p class="max-w-[42ch] text-pretty text-stone-700 lg:text-lg">
+					I’m Ronald. I build web, mobile and desktop apps, and tools for working with AI agents. Lately, I’ve
+					been exploring game development.
+				</p>
+			</div>
+			<CircuitConsole />
+		</div>
+		<section>
+			<div class="flex items-center justify-between border-b-2 pb-3">
+				<h2 class="section-title">Selected work</h2><a href="/projects" class="kicker">All work →</a>
+			</div>
+			<WorkList />
+		</section>
+		<details class="my-12 border-y border-rule py-5">
+			<summary class="cursor-pointer text-xl font-bold tracking-tight">How I work with agents</summary>
+			<p class="mt-4 max-w-prose">
+				Before I delegate a feature, I define what a working result looks like. I use tests to guide
+				implementation, then ask the agent to run through the actual user journey and show me the result.
+			</p>
+			<p class="mt-4 max-w-prose">
+				When I keep stepping in at the same point, I look for a missing decision, a better check or a tool I can
+				build. That’s where many of my <a class="underline text-rust" href="https://github.com/rondevz/esquils"
+					>Esquils</a
+				> experiments start.
+			</p>
+		</details>
+		<section>
+			<div class="flex items-center justify-between border-b-2 pb-3">
+				<h2 class="section-title">Latest writing</h2><a href="/blog" class="kicker">All articles →</a>
+			</div>
+			<WritingList />
+		</section>
 	</main>
 </Layout>

@@ -1,0 +1,60 @@
+---
+import { contributedProjects } from "../data/projects";
+interface Props {
+	full?: boolean;
+}
+const { full = false } = Astro.props;
+---
+
+{
+	contributedProjects
+		.filter((p) => p.artwork)
+		.map((p) => (
+			<a
+				href={p.github}
+				class="group flex items-start sm:items-center gap-3 sm:gap-[4%] border-b border-rule py-6">
+				<div class="w-[23%] shrink-0 overflow-hidden rounded-md">
+					<img
+						src={`/work/${p.artwork}.svg`}
+						alt=""
+						width="200"
+						height="120"
+						class="w-full motion-safe:transition-transform group-hover:scale-105"
+					/>
+				</div>
+				<div>
+					<>
+						<span class="kicker">{p.category}</span>
+						<h3 class="section-title my-1">{p.title}</h3>
+						<p class="max-w-[56ch] text-sm sm:text-base text-stone-700">{p.description}</p>
+					</>
+					{full && <p class="mt-3 font-code text-xs text-stone-600">{p.techStack.join(" · ")}</p>}
+				</div>
+				<span class="ml-auto self-start text-xl" aria-hidden="true">
+					↗
+				</span>
+			</a>
+		))
+}
+{
+	full && (
+		<section class="mt-14">
+			<h2 class="section-title border-b-2 pb-3">Earlier work & contributions</h2>
+			{contributedProjects
+				.filter((p) => !p.artwork)
+				.map((p) => (
+					<div class="py-5 border-b border-rule">
+						<h3 class="text-xl font-bold">
+							<a href={p.github ?? p.link}>{p.title} ↗</a>
+						</h3>
+						<p class="text-stone-700 mt-2 max-w-prose">{p.description}</p>
+						{p.evidence && (
+							<a class="text-rust underline" href={p.evidence.href}>
+								{p.evidence.label}
+							</a>
+						)}
+					</div>
+				))}
+		</section>
+	)
+}

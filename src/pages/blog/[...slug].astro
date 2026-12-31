@@ -2,9 +2,8 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
 import { render } from "astro:content";
-import Layout from '../../layouts/Layout.astro';
+import Layout from "../../layouts/Layout.astro";
 import { SITE_TITLE } from "../../consts";
-import Services from "../../components/home/Services.astro";
 
 export async function getStaticPaths() {
 	const posts = await getCollection("blog");
@@ -22,10 +21,10 @@ const { Content, headings } = await render(post);
 <Layout
 	title={`${post.data.title} | ${SITE_TITLE}`}
 	description={post.data.description}
-	image={`/open-graph/${post.id}.png`}
->
-	<BlogPost {...post.data} headings={headings}>
-		<Content />
-	</BlogPost>
-	<Services id="services" class="mb-36 lg:mb-40" />
+	image={`/open-graph/${post.id}.png`}>
+	<main>
+		<BlogPost post={post} headings={headings}>
+			<Content />
+		</BlogPost>
+	</main>
 </Layout>
