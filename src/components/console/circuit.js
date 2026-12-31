@@ -63,7 +63,8 @@ function mountConsole(hero) {
 		runner.stop();
 		if (!selecting) {
 			cancelAnimationFrame(frame);
-			returnView = { tilt, turn: Math.atan2(Math.sin(turn), Math.cos(turn)), split: Number(open) };
+			cancelAnimationFrame(snapFrame);
+			returnView = { tilt, turn, split: Number(open) };
 			selecting = true;
 			choice = 1 - game;
 		} else {
@@ -245,6 +246,7 @@ function mountConsole(hero) {
 		{
 			label: () => "Reset View",
 			run: () => {
+				cancelAnimationFrame(snapFrame);
 				({ turn, tilt } = initialView);
 				separate(false);
 				if (view.matches(":popover-open")) toggleZoom();
@@ -530,10 +532,28 @@ function mountConsole(hero) {
 			}
 		}
 	}
+	let snapFrame;
 	function rotate(dx, dy) {
-		turn += dx;
-		tilt = Math.max(-1.24, Math.min(1.24, tilt + dy));
+		turn = Math.max(-0.48, Math.min(0.48, turn + dx * 0.0035));
+		tilt = Math.max(-0.65, Math.min(0.94, tilt + dy * 0.005));
 		draw();
+	}
+	// Align each axis independently so a deliberate tilt survives horizontal centering.
+	function settleView() {
+		const from = { turn, tilt };
+		const targetTurn = Math.abs(turn - initialView.turn) < 0.1 ? initialView.turn : turn;
+		const targetTilt = Math.abs(tilt - initialView.tilt) < 0.12 ? initialView.tilt : tilt;
+		if (targetTurn === turn && targetTilt === tilt) return;
+		const start = performance.now();
+		function settle(now) {
+			const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 150));
+			const remaining = (1 - t) ** 3;
+			turn = targetTurn + (from.turn - targetTurn) * remaining;
+			tilt = targetTilt + (from.tilt - targetTilt) * remaining;
+			draw();
+			if (t < 1) snapFrame = requestAnimationFrame(settle);
+		}
+		settle(start);
 	}
 	function separate(value) {
 		open = value;
@@ -637,6 +657,7 @@ function mountConsole(hero) {
 			return;
 		}
 		if (!e.isPrimary) return;
+		cancelAnimationFrame(snapFrame);
 		canvas.setPointerCapture(e.pointerId);
 		canvas.focus({ preventScroll: true });
 		drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
@@ -653,13 +674,14 @@ function mountConsole(hero) {
 		if (!drag.moved && Math.hypot(dx, dy) < 6) return;
 		drag.moved = true;
 		canvas.style.cursor = "grabbing";
-		rotate(dx * 0.009, dy * 0.008);
+		rotate(dx, dy);
 		drag.x = e.clientX;
 		drag.y = e.clientY;
 	};
 	canvas.onpointerup = (e) => {
 		if (drag?.id !== e.pointerId) return;
 		if (!drag.moved) press(pick(e));
+		else if (!selecting && !animating) settleView();
 		drag = null;
 		canvas.style.cursor = pick(e) === null ? "grab" : "pointer";
 	};
@@ -685,6 +707,7 @@ function mountConsole(hero) {
 
 	return () => {
 		observer.disconnect();
+		cancelAnimationFrame(snapFrame);
 		cancelAnimationFrame(runFrame);
 		cancelAnimationFrame(exchangeFrame);
 		document.removeEventListener("keyup", releaseKey);

@@ -1,0 +1,63 @@
+---
+import { Image } from "astro:assets";
+import avatar from "../assets/ronald-avatar.png";
+
+interface Props {
+	compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const image = { src: avatar, width: 160, height: 160, alt: "", loading: "eager" as const };
+---
+
+<profile-avatar class="block shrink-0">
+	<button
+		type="button"
+		aria-label="About Ronald Pereira"
+		aria-haspopup="dialog"
+		class:list={[
+			"block cursor-pointer rounded-full motion-safe:transition-transform motion-safe:hover:scale-105",
+			compact ? "size-11" : "size-12 sm:size-14",
+		]}>
+		<Image {...image} class="size-full rounded-full" />
+	</button>
+	<dialog
+		aria-labelledby="profile-name"
+		class="m-auto w-[min(22rem,calc(100%-2rem))] max-h-[90dvh] overflow-y-auto rounded-xl bg-paper text-ink shadow-xl backdrop:bg-black/50">
+		<div class="relative p-5 sm:p-7">
+			<form method="dialog" class="absolute top-1 right-1">
+				<button aria-label="Close" class="size-11 cursor-pointer rounded-full text-2xl hover:text-rust"
+					>×</button
+				>
+			</form>
+			<div class="flex items-center gap-3 pt-3">
+				<Image {...image} class="size-16 rounded-full sm:size-[74px]" />
+				<div>
+					<h2 id="profile-name" class="text-lg leading-tight font-bold tracking-tight">Ronald Pereira</h2>
+					<p class="kicker mt-1">@rondevz</p>
+				</div>
+			</div>
+			<p class="mt-5 text-pretty text-base leading-relaxed">
+				I build tools for developers and make little games. I also have a soft spot for Dark Souls 2.
+			</p>
+			<div class="mt-3 flex gap-5 font-semibold text-rust">
+				<a href="https://github.com/rondevz" class="py-3 hover:underline">GitHub ↗</a>
+				<a href="https://x.com/rondevz" class="py-3 hover:underline">X ↗</a>
+			</div>
+		</div>
+	</dialog>
+</profile-avatar>
+
+<script>
+	customElements.define(
+		"profile-avatar",
+		class extends HTMLElement {
+			connectedCallback() {
+				const dialog = this.querySelector("dialog")!;
+				this.querySelector("button")!.onclick = () => dialog.showModal();
+				dialog.onclick = (event) => {
+					if (event.target === dialog) dialog.close();
+				};
+			}
+		},
+	);
+</script>

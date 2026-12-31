@@ -3,15 +3,25 @@ import type { CollectionEntry } from "astro:content";
 import FormattedDate from "./FormattedDate.astro";
 interface Props {
 	post: CollectionEntry<"blog">;
+	byline?: boolean;
 }
-const { post } = Astro.props;
+const { post, byline = false } = Astro.props;
 const minutes = Math.max(1, Math.ceil((post.body?.trim().split(/\s+/).length ?? 0) / 220));
 ---
 
 <div
-	class="flex flex-wrap items-center gap-x-3 gap-y-1 font-code text-[11px] font-semibold uppercase tracking-wide text-stone-600">
-	<span class="text-rust">{post.data.tag}</span>
-	<span aria-hidden="true">/</span>
+	class:list={[
+		"flex flex-wrap items-center text-stone-600",
+		byline ? "gap-x-2 text-sm" : "gap-x-3 gap-y-1 font-code text-[11px] font-semibold uppercase tracking-wide",
+	]}>
+	{
+		!byline && (
+			<>
+				<span class="text-rust">{post.data.tag}</span>
+				<span aria-hidden="true">/</span>
+			</>
+		)
+	}
 	<FormattedDate date={post.data.pubDate} />
 	<span aria-hidden="true">·</span>
 	<span>{minutes} min read</span>

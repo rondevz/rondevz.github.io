@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
+import ProfileAvatar from "../components/ProfileAvatar.astro";
 import ArticleMeta from "../components/ArticleMeta.astro";
 interface Props {
 	post: CollectionEntry<"blog">;
@@ -18,11 +19,15 @@ const topDepth = Math.min(...headings.map((h) => h.depth));
 		<a class="inline-block text-sm font-semibold text-rust mb-8 hover:underline" href="/blog">← All writing</a>
 		<div class:list={["grid items-center gap-7 md:gap-12", heroImage && "lg:grid-cols-[1.3fr_1fr]"]}>
 			<div class="min-w-0">
-				<ArticleMeta post={post} />
+				<p class="kicker">{post.data.tag}</p>
 				<h1
 					class="mt-4 mb-5 text-[clamp(2.1rem,4vw,3.85rem)] font-bold tracking-[-0.055em] leading-[1.04] text-balance [overflow-wrap:anywhere]">
 					{title}
 				</h1>
+				<div class="flex items-center gap-3 mb-5">
+					<ProfileAvatar compact />
+					<div><p class="font-bold tracking-tight">Ronald Pereira</p><ArticleMeta post={post} byline /></div>
+				</div>
 				<p class="text-pretty max-w-[54ch] text-lg leading-relaxed text-stone-600">{description}</p>
 				{
 					updatedDate && (

@@ -22,7 +22,7 @@
   - `blog/index.astro` blog listing
   - `blog/[...slug].astro` blog posts
 - Shared page shell is `src/layouts/Layout.astro` (`BaseHead`, `Header`, `Footer`, optional background slot).
-- Home page uses a React Three Fiber background (`src/components/PuzzleScene.tsx`) mounted with `client:load`.
+- The homepage mounts `src/components/console/CircuitConsole.astro`, which uses Canvas 2D and JavaScript for the handheld and games.
 
 ## Content + SEO Conventions
 - Blog content comes from `src/content/blog/*.{md,mdx}` via `src/content.config.ts`.
