@@ -4,6 +4,7 @@ import BlogPost from "../../layouts/BlogPost.astro";
 import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { SITE_TITLE } from "../../consts";
+import { articleCard, cardURL } from "../../lib/socialCard";
 
 export async function getStaticPaths() {
 	const posts = await getCollection("blog");
@@ -21,7 +22,7 @@ const { Content, headings } = await render(post);
 <Layout
 	title={`${post.data.title} | ${SITE_TITLE}`}
 	description={post.data.description}
-	image={`/open-graph/${post.id}.png`}>
+	image={cardURL(post.id, articleCard(post))}>
 	<main>
 		<BlogPost post={post} headings={headings}>
 			<Content />

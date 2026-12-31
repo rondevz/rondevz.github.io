@@ -14,11 +14,10 @@
 		"@astrojs/mdx": "^8.2.1",
 		"@astrojs/rss": "^4.0.20",
 		"@astrojs/sitemap": "^3.7.8",
+		"@napi-rs/canvas": "^1.2.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@yeskunall/astro-umami": "^0.0.11",
 		"astro": "^7.5.5",
-		"astro-og-canvas": "^0.13.3",
-		"canvaskit-wasm": "^0.42.0",
 		"postcss": "^8.5.35",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^5.9.3"
